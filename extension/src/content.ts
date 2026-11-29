@@ -237,6 +237,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     sendResponse({ ok: true, count: snap.elements.length });
   }
   if (msg?.type === "grabTranscript" && /(^|\.)youtube\.com$/.test(location.hostname)) {
+    hushVideos();
     readYoutubeTranscript().then(sendResponse);
     return true; // async
   }
@@ -303,4 +304,19 @@ function readYoutubeTranscript(): Promise<{ ok: boolean; text?: string; title?: 
   const p = transcriptBusy;
   p.finally(() => { if (transcriptBusy === p) transcriptBusy = null; });
   return p;
+}
+
+// In the YouTube tab Saksham opened just to read the transcript: never let the video play
+let hushed = false;
+function hushVideos() {
+  if (hushed) return;
+  hushed = true;
+  const hush = (v: HTMLMediaElement) => {
+    v.muted = true;
+    if (!v.paused) v.pause();
+  };
+  document.addEventListener("play", (e) => hush(e.target as HTMLMediaElement), true);
+  document.addEventListener("playing", (e) => hush(e.target as HTMLMediaElement), true);
+  document.querySelectorAll("video, audio").forEach((v) => hush(v as HTMLMediaElement));
+  setInterval(() => document.querySelectorAll("video, audio").forEach((v) => hush(v as HTMLMediaElement)), 300);
 }
