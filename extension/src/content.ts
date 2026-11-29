@@ -202,6 +202,14 @@ function setupBridge(settings: Settings) {
   window.addEventListener("message", async (e) => {
     if (e.source !== window || e.origin !== location.origin || e.data?.source !== "saksham-web") return;
     if (e.data.type === "PING") reply({ type: "PONG" });
+    if (e.data.type === "TRANSCRIPT") {
+      try {
+        const data = await send<{ text: string; title: string }>({ type: "transcript", videoId: String(e.data.videoId) });
+        reply({ type: "TRANSCRIPT_RESULT", videoId: e.data.videoId, ...data });
+      } catch (err: any) {
+        reply({ type: "TRANSCRIPT_ERROR", videoId: e.data.videoId, error: String(err?.message || err) });
+      }
+    }
     if (e.data.type === "LAUNCH") {
       try {
         // the tutorial lives on the backend that serves this web app (the Vite dev server's backend is :8000)
@@ -228,7 +236,71 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     sendResponse({ ok: true, count: snap.elements.length });
   }
+  if (msg?.type === "grabTranscript" && /(^|\.)youtube\.com$/.test(location.hostname)) {
+    readYoutubeTranscript().then(sendResponse);
+    return true; // async
+  }
   if (msg?.type === "guideStatus") sendResponse({ ok: true, active: !!guide });
 });
 
 init();
+
+// ---------------------------------------------------------------- YouTube: read "Show transcript"
+// Runs only in the background tab the extension opened for this; does what a person would do by hand.
+let transcriptBusy: Promise<any> | null = null;
+function readYoutubeTranscript(): Promise<{ ok: boolean; text?: string; title?: string; error?: string; final?: boolean }> {
+  transcriptBusy ||= (async () => {
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const panelText = () => {
+      // YouTube has several transcript panels (old "searchable", new "modern", and "In this video" with
+      // Chapters/Transcript tabs); use whichever shows timestamped lines
+      const panels = [...document.querySelectorAll<HTMLElement>("ytd-engagement-panel-section-list-renderer")].filter(
+        (p) => /transcript/i.test(p.getAttribute("target-id") || "") ||
+          !!p.querySelector('[placeholder*="transcript" i], [aria-label*="search transcript" i]'));
+      for (const panel of panels) {
+        const tab = [...panel.querySelectorAll<HTMLElement>('[role="tab"]')].find((t) => /^\s*transcript\s*$/i.test(t.textContent || ""));
+        if (tab && tab.getAttribute("aria-selected") === "false") tab.click();
+        const t = panel.innerText || "";
+        const first = t.search(/^\s*\d{1,2}:\d{2}\s*$/m); // drop the panel header
+        if (first >= 0) return t.slice(first).replace(/^\s*Chapter \d+:.*$/gim, "");
+      }
+      return "";
+    };
+    const findButton = () => {
+      const real = [...document.querySelectorAll<HTMLElement>('button[aria-label*="transcript" i]')].filter((b) =>
+        /show transcript/i.test(b.getAttribute("aria-label") || ""));
+      if (real.length) return real[real.length - 1];
+      return [...document.querySelectorAll<HTMLElement>("button")].find((b) => /show transcript/i.test(b.textContent || ""));
+    };
+    document.querySelector<HTMLVideoElement>("video")?.pause();
+    let lastClick = 0;
+    for (let i = 0; i < 40; i++) {
+      let text = panelText();
+      if (text) {
+        // long transcripts can still be rendering: wait until the text stops growing
+        for (let k = 0; k < 6; k++) {
+          await sleep(700);
+          const more = panelText();
+          if (more.length <= text.length) break;
+          text = more;
+        }
+        const title = document.querySelector<HTMLElement>("h1.ytd-watch-metadata, h1")?.innerText?.trim() || "";
+        return { ok: true, text, title };
+      }
+      document.querySelector<HTMLVideoElement>("video")?.pause();
+      if (Date.now() - lastClick > 6000) {
+        // one click, then give the panel time to load (a second click would close it again)
+        const btn = findButton();
+        if (btn) {
+          btn.click();
+          lastClick = Date.now();
+        } else document.querySelector<HTMLElement>("#description-inline-expander #expand")?.click();
+      }
+      await sleep(750);
+    }
+    return { ok: false, final: true, error: findButton() ? "YouTube's transcript didn't load" : "This video has no transcript on YouTube" };
+  })();
+  const p = transcriptBusy;
+  p.finally(() => { if (transcriptBusy === p) transcriptBusy = null; });
+  return p;
+}

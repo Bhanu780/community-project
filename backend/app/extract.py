@@ -184,7 +184,7 @@ def _sentences(text: str) -> list[str]:
 # where an unquoted target ends: "click create new repository I have set up..." -> "create new repository"
 _CUT = re.compile(
     r"\s+(?:which|because|but|i|i'm|i've|i'll|we|we're|we'll|you|you're|you'll|it|it's|that's|this is|"
-    r"just|to|if|when|like|right|again|first|real quick|over|once|twice|below|above)\b.*",
+    r"just|to|if|when|like|right|again|first|finally|then|next|after that|real quick|over|once|twice|below|above)\b.*",
     re.I,
 )
 # lowercase only, so a button called "Login Here" keeps its name

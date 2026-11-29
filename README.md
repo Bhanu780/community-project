@@ -175,7 +175,7 @@ The whole app runs as **one Docker service**: the backend also serves the web ap
 Good to know:
 - The free tier sleeps after 15 minutes idle; the first request after that takes about a minute to wake up.
 - Its disk is temporary: tutorials you add disappear on redeploy (the demo tutorials always come back).
-- YouTube often blocks cloud servers ("Sign in to confirm you're not a bot"), for both the transcript and the download. The web app then shows a **Paste the transcript instead** box: on YouTube click *...more → Show transcript*, copy it all and paste it. You get the steps, without screenshots. Uploading the video file always works too, and running the backend on your own PC avoids the block.
+- YouTube often blocks cloud servers ("Sign in to confirm you're not a bot"), for both the transcript and the download. With the extension installed, Saksham then reads the transcript **through your own browser** (it opens the video in a background tab, clicks *Show transcript* and closes it), which YouTube doesn't block. Without the extension the web app shows a **Paste the transcript instead** box: on YouTube click *...more → Show transcript*, copy it all and paste it. You get the steps, without screenshots. Uploading the video file always works too, and running the backend on your own PC avoids the block.
 
 Any Docker host works the same way: `docker build -t saksham . && docker run -p 8000:8000 -e ANTHROPIC_API_KEY=... saksham`.
 

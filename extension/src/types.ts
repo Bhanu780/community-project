@@ -90,6 +90,7 @@ export type Msg =
   | { type: "health" }
   | { type: "fetchImage"; path: string }
   | { type: "getSettings" }
+  | { type: "transcript"; videoId: string }
   | { type: "setSettings"; backendUrl: string; sendScreenshot: boolean };
 
 export interface Settings {

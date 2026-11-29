@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, Health, Plan, PlanSummary, Step } from "./api";
-import { launchGuide, useExtension } from "./useExtension";
+import { launchGuide, requestTranscript, useExtension } from "./useExtension";
 
 // in dev the web app runs on Vite (:5173) and the demo portal on the backend (:8000); deployed, they share one origin
 const DEMO_SITE = location.port === "5173" ? `${location.protocol}//${location.hostname}:8000/demo/` : `${location.origin}/demo/`;
@@ -219,9 +219,9 @@ function PlanView({ id, extension, onChanged, onDeleted }: { id: string; extensi
       )}
       {plan.status === "error" && (
         <>
-          <div className="toast bad">{plan.error}</div>
+          {!(extension && isBlocked(plan)) && <div className="toast bad">{plan.error}</div>}
           {plan.source_type === "youtube" && plan.source_url && !/unavailable/i.test(plan.error || "") && (
-            <RetryBox plan={plan} onPlan={(p) => { setPlan(p); onChanged(); }} />
+            <RetryBox plan={plan} auto={extension && isBlocked(plan)} onPlan={(p) => { setPlan(p); onChanged(); }} />
           )}
         </>
       )}
@@ -260,10 +260,34 @@ function PlanView({ id, extension, onChanged, onDeleted }: { id: string; extensi
 }
 
 // When YouTube blocks the server, the user pastes the transcript from YouTube's "Show transcript" panel
-function RetryBox({ plan, onPlan }: { plan: Plan; onPlan: (p: Plan) => void }) {
+const isBlocked = (p: Plan) => /blocked|sign-in|bot check/i.test(p.error || "");
+const autoTried = new Set<string>(); // one automatic attempt per tutorial per page load
+
+function RetryBox({ plan, auto, onPlan }: { plan: Plan; auto: boolean; onPlan: (p: Plan) => void }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [reading, setReading] = useState(false);
+
+  // with the extension: read the transcript in the user's own browser (YouTube doesn't block that)
+  useEffect(() => {
+    const vid = new URL(plan.source_url).searchParams.get("v");
+    if (!auto || !vid || autoTried.has(plan.id)) return;
+    autoTried.add(plan.id);
+    setReading(true);
+    requestTranscript(vid)
+      .then((r) => go(r.text))
+      .catch((e) => setErr(`Couldn't read the transcript automatically (${e.message}). Paste it below instead.`))
+      .finally(() => setReading(false));
+  }, [auto, plan.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (reading)
+    return (
+      <div className="working">
+        <div className="bar"><i /></div>
+        <span>YouTube blocks our server, so Saksham is reading the transcript through your browser…</span>
+      </div>
+    );
 
   const go = async (transcript: string) => {
     setErr("");
