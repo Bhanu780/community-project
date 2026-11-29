@@ -1,0 +1,15 @@
+# Render blueprint: https://render.com/docs/blueprint-spec
+# Render dashboard -> New -> Blueprint -> pick this repo. It builds the Dockerfile and asks for the API key.
+services:
+  - type: web
+    name: saksham
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false # you paste it in the Render dashboard; never commit it
+      - key: CLAUDE_MODEL
+        value: claude-opus-5-5

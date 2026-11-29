@@ -37,7 +37,10 @@ DEMO_SITE_DIR = ROOT_DIR / "demo-site"
 FRONTEND_DIST = ROOT_DIR / "frontend" / "dist"
 
 MAX_FRAMES = int(os.getenv("SAKSHAM_MAX_FRAMES", "20"))
-PUBLIC_BASE_URL = os.getenv("SAKSHAM_PUBLIC_URL", "http://localhost:8000").rstrip("/")
+# where this backend is reachable; Render sets RENDER_EXTERNAL_URL automatically
+PUBLIC_BASE_URL = (
+    os.getenv("SAKSHAM_PUBLIC_URL") or os.getenv("RENDER_EXTERNAL_URL") or "http://localhost:8000"
+).rstrip("/")
 
 for d in (DATA_DIR, FRAMES_DIR, VIDEOS_DIR):
     d.mkdir(parents=True, exist_ok=True)

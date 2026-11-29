@@ -1,0 +1,17 @@
+.git
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/*.tsbuildinfo
+backend/data
+**/.env
+issue-alert
+github-profile-README.md
+.claude
+extension
+eval
+tools
+demo-video

@@ -162,6 +162,23 @@ backend\.venv\Scripts\python tools\make_demo_assets.py
 
 These rebuild the demo site, the seed plans, `eval/dataset.json`, the 2022 screenshots (headless Edge/Chrome) and the demo video.
 
+## Deploy (Render, free tier)
+
+The whole app runs as **one Docker service**: the backend also serves the web app at `/` and the demo portal at `/demo/`.
+
+1. Sign in at https://render.com with GitHub.
+2. **New → Blueprint**, pick this repository. Render reads [`render.yaml`](render.yaml) and builds the [`Dockerfile`](Dockerfile).
+3. When asked, paste your `ANTHROPIC_API_KEY` (optional: without it the app runs in offline mode). Click **Apply**.
+4. After the first build (about 5 minutes), open `https://<your-service>.onrender.com`.
+5. In the Chrome extension popup → **Settings**, set the backend URL to that address and **Save**. The web app's *Start guide* button then works on the deployed site.
+
+Good to know:
+- The free tier sleeps after 15 minutes idle; the first request after that takes about a minute to wake up.
+- Its disk is temporary: tutorials you add disappear on redeploy (the demo tutorials always come back).
+- YouTube often blocks downloads from cloud servers ("Sign in to confirm you're not a bot"). Then there are no screenshots, but the transcript usually still works; uploading the video file always works.
+
+Any Docker host works the same way: `docker build -t saksham . && docker run -p 8000:8000 -e ANTHROPIC_API_KEY=... saksham`.
+
 ## Privacy and safety
 
 - Guide only: Saksham never clicks or types for you, and never touches passwords or OTPs. Sensitive steps are marked 🔒.

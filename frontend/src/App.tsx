@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, Health, Plan, PlanSummary, Step } from "./api";
 import { launchGuide, useExtension } from "./useExtension";
 
-const DEMO_SITE = `${location.protocol}//${location.hostname}:8000/demo/`;
+// in dev the web app runs on Vite (:5173) and the demo portal on the backend (:8000); deployed, they share one origin
+const DEMO_SITE = location.port === "5173" ? `${location.protocol}//${location.hostname}:8000/demo/` : `${location.origin}/demo/`;
 
 export default function App() {
   const [health, setHealth] = useState<Health | null>(null);
