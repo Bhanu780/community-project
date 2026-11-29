@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Select Status | TaxEase Portal (2022)</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body class="old">
+  <header class="top">
+    <div class="brand">TaxEase Portal (2022)<small>Fictional demo portal for testing Saksham. Not a real government website.</small></div>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <div class="menu">
+        <button type="button" data-toggle-menu id="efile-menu">e-File</button>
+        <div class="dropdown" role="menu">
+          <button type="button" role="menuitem" data-toggle-sub="itr-sub">Income Tax Returns</button>
+          <div class="submenu" id="itr-sub">
+            <a role="menuitem" href="file-itr.html">Filing of Income Tax Return</a>
+            <a role="menuitem" href="#">View Filed Returns</a>
+          </div>
+          <button type="button" role="menuitem">Income Tax Forms</button>
+          <button type="button" role="menuitem">Pay Tax</button>
+        </div>
+      </div>
+      <a href="#">Services</a>
+      <a href="#">Help</a>
+    </nav>
+    <div class="actions"><a class="btn ghost" href="index.html">Logout</a></div>
+  </header>
+  <main>
+    <div class="card">
+      <div class="steps-bar"><span class="">Assessment Year</span><span class="">Start</span><span class="on">Status</span><span class="">ITR Type</span><span class="">Reason</span><span class="">Summary</span><span class="">Verify</span></div>
+      <h1>Select status applicable to you</h1>
+      <div class="radio-row">
+        <label><input type="radio" name="status" value="individual" /> Individual</label>
+        <label><input type="radio" name="status" value="huf" /> HUF</label>
+        <label><input type="radio" name="status" value="others" /> Others</label>
+      </div>
+      <div class="row-end"><button class="btn blue" data-next="itr-type.html" data-require="[name=status]">Proceed</button></div>
+    </div>
+  </main>
+  <footer>Fictional demo portal for testing Saksham. Not a real government website.</footer>
+  <script src="../assets/site.js"></script>
+</body>
+</html>

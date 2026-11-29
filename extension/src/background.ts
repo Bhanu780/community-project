@@ -1,0 +1,144 @@
+// Service worker: talks to the Saksham backend, keeps the guide session, captures screenshots.
+import { DEFAULT_SETTINGS, Msg, Plan, Session, Settings } from "./types";
+
+const planCache = new Map<string, Plan>();
+
+async function settings(): Promise<Settings> {
+  const { settings } = await chrome.storage.local.get("settings");
+  return { ...DEFAULT_SETTINGS, ...(settings || {}) };
+}
+
+async function session(): Promise<Session | null> {
+  const { session } = await chrome.storage.local.get("session");
+  return session || null;
+}
+
+async function saveSession(s: Session | null) {
+  if (s) await chrome.storage.local.set({ session: s });
+  else await chrome.storage.local.remove("session");
+}
+
+async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const { backendUrl } = await settings();
+  const res = await fetch(backendUrl + path, {
+    ...init,
+    headers: { "Content-Type": "application/json", ...(init?.headers || {}) },
+  });
+  if (!res.ok) {
+    let detail = `${res.status}`;
+    try {
+      detail = (await res.json()).detail || detail;
+    } catch {}
+    throw new Error(`Backend error: ${detail}`);
+  }
+  return res.json();
+}
+
+async function getPlan(id: string, fresh = false): Promise<Plan> {
+  if (!fresh && planCache.has(id)) return planCache.get(id)!;
+  const p = await api<Plan>(`/api/plans/${encodeURIComponent(id)}`);
+  planCache.set(id, p);
+  return p;
+}
+
+function isWebUrl(u: string) {
+  try {
+    const p = new URL(u).protocol;
+    return p === "http:" || p === "https:";
+  } catch {
+    return false;
+  }
+}
+
+async function startGuide(planId: string, tabId: number) {
+  const plan = await getPlan(planId, true);
+  await saveSession({ active: true, planId: plan.id, stepIndex: 0, tabId });
+  return plan;
+}
+
+async function handle(msg: Msg, sender: chrome.runtime.MessageSender): Promise<unknown> {
+  switch (msg.type) {
+    case "getState": {
+      const s = await session();
+      const tabId = sender.tab?.id;
+      if (!s || !s.active || tabId !== s.tabId) return { active: false, settings: await settings() };
+      const plan = await getPlan(s.planId);
+      return { active: true, plan, stepIndex: s.stepIndex, settings: await settings() };
+    }
+    case "setStep": {
+      const s = await session();
+      if (s) await saveSession({ ...s, stepIndex: msg.index });
+      return { ok: true };
+    }
+    case "stop":
+      await saveSession(null);
+      return { ok: true };
+    case "ground": {
+      const s = await session();
+      if (!s) throw new Error("No active guide");
+      const snap = { ...msg.snapshot };
+      const cfg = await settings();
+      if (msg.withScreenshot && cfg.sendScreenshot && sender.tab?.windowId !== undefined) {
+        try {
+          snap.screenshot = await chrome.tabs.captureVisibleTab(sender.tab.windowId, { format: "jpeg", quality: 60 });
+        } catch {
+          snap.screenshot = null; // e.g. chrome:// pages or permission issues: grounding still works without it
+        }
+      }
+      return api("/api/ground", {
+        method: "POST",
+        body: JSON.stringify({ plan_id: s.planId, step_index: s.stepIndex, page: snap, use_llm: true }),
+      });
+    }
+    case "launch": {
+      // from the Saksham web app: open the target site in a new tab and guide it
+      if (!isWebUrl(msg.url)) throw new Error("Target site must be an http(s) URL");
+      // open blank first and save the session, THEN load the site: otherwise a fast page can ask
+      // "am I being guided?" before the session exists
+      const tab = await chrome.tabs.create({ url: "about:blank", active: true });
+      await startGuide(msg.planId, tab.id!);
+      await chrome.tabs.update(tab.id!, { url: msg.url });
+      return { ok: true, tabId: tab.id };
+    }
+    case "startOnTab": {
+      await startGuide(msg.planId, msg.tabId);
+      await chrome.tabs.reload(msg.tabId);
+      return { ok: true };
+    }
+    case "listPlans":
+      return api("/api/plans");
+    case "health":
+      return api("/api/health");
+    case "fetchImage": {
+      // pages on https can't load http://localhost images, so we hand the content script a data URL
+      const { backendUrl } = await settings();
+      const res = await fetch(backendUrl + msg.path);
+      if (!res.ok) return null;
+      const blob = await res.blob();
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      let bin = "";
+      for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+      return `data:${blob.type || "image/jpeg"};base64,${btoa(bin)}`;
+    }
+    case "getSettings":
+      return settings();
+    case "setSettings":
+      await chrome.storage.local.set({
+        settings: { backendUrl: msg.backendUrl.replace(/\/+$/, ""), sendScreenshot: msg.sendScreenshot },
+      });
+      planCache.clear();
+      return { ok: true };
+  }
+}
+
+chrome.runtime.onMessage.addListener((msg: Msg, sender, sendResponse) => {
+  handle(msg, sender)
+    .then((data) => sendResponse({ ok: true, data }))
+    .catch((e) => sendResponse({ ok: false, error: String(e?.message || e) }));
+  return true; // async response
+});
+
+chrome.tabs.onRemoved.addListener(async (tabId) => {
+  const s = await session();
+  if (s && s.tabId === tabId) await saveSession(null);
+});

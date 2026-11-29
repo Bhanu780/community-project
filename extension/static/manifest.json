@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Saksham: tutorial video to live guide",
+  "short_name": "Saksham",
+  "version": "1.1.0",
+  "description": "Turns a tutorial video into a step-by-step overlay on the live website, and flags steps that changed since the video.",
+  "permissions": ["storage", "tabs", "activeTab"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Saksham", "default_popup": "popup.html" },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*", "file:///*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

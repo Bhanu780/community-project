@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Verify | TaxEase Portal</title>
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body class="">
+  <header class="top">
+    <div class="brand">TaxEase Portal<small>Fictional demo portal for testing Saksham. Not a real government website.</small></div>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <div class="menu">
+        <button type="button" data-toggle-menu id="efile-menu">e-File</button>
+        <div class="dropdown" role="menu">
+          <button type="button" role="menuitem" data-toggle-sub="itr-sub">Income Tax Returns</button>
+          <div class="submenu" id="itr-sub">
+            <a role="menuitem" href="file-itr.html">File Income Tax Return</a>
+            <a role="menuitem" href="#">View Filed Returns</a>
+          </div>
+          <button type="button" role="menuitem">Income Tax Forms</button>
+          <button type="button" role="menuitem">Pay Tax</button>
+        </div>
+      </div>
+      <a href="#">Services</a>
+      <a href="#">Help</a>
+    </nav>
+    <div class="actions"><a class="btn ghost" href="index.html">Logout</a></div>
+  </header>
+  <main>
+    <div class="card">
+      <div class="steps-bar"><span class="">Assessment Year</span><span class="">Status</span><span class="">ITR Type</span><span class="">Reason</span><span class="">Summary</span><span class="on">Verify</span></div>
+      <h1>Complete your verification</h1>
+      <div class="radio-row" style="flex-direction:column">
+        <label><input type="radio" name="verify" value="now" /> e-Verify now</label>
+        <label><input type="radio" name="verify" value="later" /> e-Verify later</label>
+      </div>
+      <div class="row-end"><button class="btn blue" data-next="done.html" data-require="[name=verify]">Continue</button></div>
+    </div>
+  </main>
+  <footer>Fictional demo portal for testing Saksham. Not a real government website.</footer>
+  <script src="assets/site.js"></script>
+</body>
+</html>

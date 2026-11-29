@@ -1,0 +1,368 @@
+{
+  "id": "demo-itr-2022",
+  "title": "How to file ITR-1 online, step by step (2022 tutorial, demo)",
+  "source_url": "demo-video/itr-2022-tutorial.mp4",
+  "source_type": "demo",
+  "video_date": "2022-07-15",
+  "target_site": "",
+  "extractor": "hand-labelled seed",
+  "warnings": [
+    "Demo plan: recorded on the 2022 version of the fictional TaxEase portal"
+  ],
+  "transcript": [
+    {
+      "start": 1,
+      "text": "First open the portal and click on the Login Here button at the top right."
+    },
+    {
+      "start": 5,
+      "text": "Enter your PAN in the User ID field."
+    },
+    {
+      "start": 9,
+      "text": "Then click Continue."
+    },
+    {
+      "start": 13,
+      "text": "Tick the box to confirm your secure access message."
+    },
+    {
+      "start": 17,
+      "text": "Now type your password."
+    },
+    {
+      "start": 21,
+      "text": "Click Continue to log in."
+    },
+    {
+      "start": 25,
+      "text": "On the dashboard, click on the e-File menu."
+    },
+    {
+      "start": 29,
+      "text": "Click Income Tax Returns."
+    },
+    {
+      "start": 33,
+      "text": "Then click on 'Filing of Income Tax Return'."
+    },
+    {
+      "start": 37,
+      "text": "Select 'AY 2022-23' from the Assessment Year dropdown."
+    },
+    {
+      "start": 41,
+      "text": "Choose 'Online' as the mode of filing."
+    },
+    {
+      "start": 45,
+      "text": "Click Continue."
+    },
+    {
+      "start": 49,
+      "text": "Click on 'Let's Get Started'."
+    },
+    {
+      "start": 53,
+      "text": "Select 'Individual' as your status."
+    },
+    {
+      "start": 57,
+      "text": "Click on the Proceed button."
+    },
+    {
+      "start": 61,
+      "text": "Select 'ITR-1' from the ITR Form Name dropdown."
+    },
+    {
+      "start": 65,
+      "text": "Click 'Proceed with ITR-1'."
+    },
+    {
+      "start": 69,
+      "text": "Select 'Taxable income is more than basic exemption limit' as the reason."
+    },
+    {
+      "start": 73,
+      "text": "Click Continue."
+    },
+    {
+      "start": 77,
+      "text": "Check the summary and click 'Preview and Submit Return'."
+    },
+    {
+      "start": 81,
+      "text": "Choose 'e-Verify now'."
+    },
+    {
+      "start": 85,
+      "text": "Click Continue to finish."
+    }
+  ],
+  "steps": [
+    {
+      "index": 0,
+      "action": "click",
+      "target_text": "Login Here",
+      "target_description": "Orange button at the top right of the header",
+      "input_value": null,
+      "page_hint": "Index",
+      "timestamp": 1,
+      "screenshot": "/seed/frames/demo-itr-2022/index.png",
+      "sensitive": false,
+      "notes": ""
+    },
+    {
+      "index": 1,
+      "action": "type",
+      "target_text": "Enter PAN / User ID",
+      "target_description": "Text field on the login page",
+      "input_value": "<your PAN>",
+      "page_hint": "Login",
+      "timestamp": 5,
+      "screenshot": "/seed/frames/demo-itr-2022/login.png",
+      "sensitive": false,
+      "notes": ""
+    },
+    {
+      "index": 2,
+      "action": "click",
+      "target_text": "Continue",
+      "target_description": "Blue button below the User ID field",
+      "input_value": null,
+      "page_hint": "Login",
+      "timestamp": 9,
+      "screenshot": "/seed/frames/demo-itr-2022/login.png",
+      "sensitive": false,
+      "notes": ""
+    },
+    {
+      "index": 3,
+      "action": "check",
+      "target_text": "Please confirm your secure access message",
+      "target_description": "Checkbox above the password",
+      "input_value": null,
+      "page_hint": "Login Password",
+      "timestamp": 13,
+      "screenshot": "/seed/frames/demo-itr-2022/login-password.png",
+      "sensitive": false,
+      "notes": ""
+    },
+    {
+      "index": 4,
+      "action": "type",
+      "target_text": "Password",
+      "target_description": "Password field",
+      "input_value": null,
+      "page_hint": "Login Password",
+      "timestamp": 17,
+      "screenshot": "/seed/frames/demo-itr-2022/login-password.png",
+      "sensitive": true,
+      "notes": ""
+    },
+    {
+      "index": 5,
+      "action": "click",
+      "target_text": "Continue",
+      "target_description": "Blue button below the password",
+      "input_value": null,
+      "page_hint": "Login Password",
+      "timestamp": 21,
+      "screenshot": "/seed/frames/demo-itr-2022/login-password.png",
+      "sensitive": false,
+      "notes": ""
+    },
+    {
+      "index": 6,
+      "action": "click",
+      "target_text": "e-File",
+      "target_description": "e-File menu in the top navigation bar",
+      "input_value": null,
+      "page_hint": "Dashboard",
+      "timestamp": 25,
+      "screenshot": "/seed/frames/demo-itr-2022/dashboard-menu.png",
+      "sensitive": false,
+      "notes": ""
+    },
+    {
+      "index": 7,
+      "action": "click",
+      "target_text": "Income Tax Returns",
+      "target_description": "Item in the e-File dropdown",
+      "input_value": null,
+      "page_hint": "Dashboard",
+      "timestamp": 29,
+      "screenshot": "/seed/frames/demo-itr-2022/dashboard-menu.png",
+      "sensitive": false,
+      "notes": ""
+    },
+    {
+      "index": 8,
+      "action": "click",
+      "target_text": "Filing of Income Tax Return",
+      "target_description": "Sub-menu link under Income Tax Returns",
+      "input_value": null,
+      "page_hint": "Dashboard",
+      "timestamp": 33,
+      "screenshot": "/seed/frames/demo-itr-2022/dashboard-menu.png",
+      "sensitive": false,
+      "notes": ""
+    },
+    {
+      "index": 9,
+      "action": "select",
+      "target_text": "Select Assessment Year",
+      "target_description": "Dropdown at the top of the form",
+      "input_value": "AY 2022-23",
+      "page_hint": "File Itr",
+      "timestamp": 37,
+      "screenshot": "/seed/frames/demo-itr-2022/file-itr.png",
+      "sensitive": false,
+      "notes": ""
+    },
+    {
+      "index": 10,
+      "action": "select",
+      "target_text": "Online",
+      "target_description": "Mode of Filing radio option",
+      "input_value": "Online",
+      "page_hint": "File Itr",
+      "timestamp": 41,
+      "screenshot": "/seed/frames/demo-itr-2022/file-itr.png",
+      "sensitive": false,
+      "notes": ""
+    },
+    {
+      "index": 11,
+      "action": "click",
+      "target_text": "Continue",
+      "target_description": "Blue button at the bottom of the form",
+      "input_value": null,
+      "page_hint": "File Itr",
+      "timestamp": 45,
+      "screenshot": "/seed/frames/demo-itr-2022/file-itr.png",
+      "sensitive": false,
+      "notes": ""
+    },
+    {
+      "index": 12,
+      "action": "click",
+      "target_text": "Let's Get Started",
+      "target_description": "Blue button on the Start new filing page",
+      "input_value": null,
+      "page_hint": "Start",
+      "timestamp": 49,
+      "screenshot": "/seed/frames/demo-itr-2022/start.png",
+      "sensitive": false,
+      "notes": ""
+    },
+    {
+      "index": 13,
+      "action": "select",
+      "target_text": "Individual",
+      "target_description": "Status radio option",
+      "input_value": "Individual",
+      "page_hint": "Itr Status",
+      "timestamp": 53,
+      "screenshot": "/seed/frames/demo-itr-2022/itr-status.png",
+      "sensitive": false,
+      "notes": ""
+    },
+    {
+      "index": 14,
+      "action": "click",
+      "target_text": "Proceed",
+      "target_description": "Blue button below the status options",
+      "input_value": null,
+      "page_hint": "Itr Status",
+      "timestamp": 57,
+      "screenshot": "/seed/frames/demo-itr-2022/itr-status.png",
+      "sensitive": false,
+      "notes": ""
+    },
+    {
+      "index": 15,
+      "action": "select",
+      "target_text": "ITR Form Name",
+      "target_description": "Dropdown listing ITR-1 to ITR-4",
+      "input_value": "ITR-1",
+      "page_hint": "Itr Type",
+      "timestamp": 61,
+      "screenshot": "/seed/frames/demo-itr-2022/itr-type.png",
+      "sensitive": false,
+      "notes": ""
+    },
+    {
+      "index": 16,
+      "action": "click",
+      "target_text": "Proceed with ITR-1",
+      "target_description": "Blue button below the dropdown",
+      "input_value": null,
+      "page_hint": "Itr Type",
+      "timestamp": 65,
+      "screenshot": "/seed/frames/demo-itr-2022/itr-type.png",
+      "sensitive": false,
+      "notes": ""
+    },
+    {
+      "index": 17,
+      "action": "select",
+      "target_text": "Taxable income is more than basic exemption limit",
+      "target_description": "Reason for filing radio option",
+      "input_value": "Taxable income is more than basic exemption limit",
+      "page_hint": "Reason",
+      "timestamp": 69,
+      "screenshot": "/seed/frames/demo-itr-2022/reason.png",
+      "sensitive": false,
+      "notes": ""
+    },
+    {
+      "index": 18,
+      "action": "click",
+      "target_text": "Continue",
+      "target_description": "Blue button below the reasons",
+      "input_value": null,
+      "page_hint": "Reason",
+      "timestamp": 73,
+      "screenshot": "/seed/frames/demo-itr-2022/reason.png",
+      "sensitive": false,
+      "notes": ""
+    },
+    {
+      "index": 19,
+      "action": "click",
+      "target_text": "Preview and Submit Return",
+      "target_description": "Blue button below the return summary",
+      "input_value": null,
+      "page_hint": "Summary",
+      "timestamp": 77,
+      "screenshot": "/seed/frames/demo-itr-2022/summary.png",
+      "sensitive": false,
+      "notes": ""
+    },
+    {
+      "index": 20,
+      "action": "select",
+      "target_text": "e-Verify now",
+      "target_description": "Verification radio option",
+      "input_value": "e-Verify now",
+      "page_hint": "Verify",
+      "timestamp": 81,
+      "screenshot": "/seed/frames/demo-itr-2022/verify.png",
+      "sensitive": false,
+      "notes": ""
+    },
+    {
+      "index": 21,
+      "action": "click",
+      "target_text": "Continue",
+      "target_description": "Blue button at the bottom",
+      "input_value": null,
+      "page_hint": "Verify",
+      "timestamp": 85,
+      "screenshot": "/seed/frames/demo-itr-2022/verify.png",
+      "sensitive": false,
+      "notes": ""
+    }
+  ]
+}

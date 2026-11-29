@@ -1,0 +1,14 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pydantic>=2.7
+python-dotenv>=1.0
+anthropic>=0.75
+youtube-transcript-api>=1.2
+yt-dlp>=2025.11.12
+yt-dlp-ejs            # lets yt-dlp solve YouTube's download challenges with Deno or Node (avoids HTTP 403)
+imageio-ffmpeg>=0.5
+httpx>=0.27
+# Optional extras (heavier) - uncomment if you want them:
+# faster-whisper>=1.0          # speech-to-text for uploaded videos without captions
+# sentence-transformers>=3.0   # semantic embeddings for grounding (pulls in torch)

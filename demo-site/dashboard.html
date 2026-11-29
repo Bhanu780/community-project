@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard | TaxEase Portal</title>
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body class="">
+  <header class="top">
+    <div class="brand">TaxEase Portal<small>Fictional demo portal for testing Saksham. Not a real government website.</small></div>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <div class="menu">
+        <button type="button" data-toggle-menu id="efile-menu">e-File</button>
+        <div class="dropdown" role="menu">
+          <button type="button" role="menuitem" data-toggle-sub="itr-sub">Income Tax Returns</button>
+          <div class="submenu" id="itr-sub">
+            <a role="menuitem" href="file-itr.html">File Income Tax Return</a>
+            <a role="menuitem" href="#">View Filed Returns</a>
+          </div>
+          <button type="button" role="menuitem">Income Tax Forms</button>
+          <button type="button" role="menuitem">Pay Tax</button>
+        </div>
+      </div>
+      <a href="#">Services</a>
+      <a href="#">Help</a>
+    </nav>
+    <div class="actions"><a class="btn ghost" href="index.html">Logout</a></div>
+  </header>
+  <main>
+    <div class="card">
+      <h1>Welcome back</h1>
+      <p class="muted">Use the <strong>e-File</strong> menu to file your income tax return.</p>
+    </div>
+    <div class="card"><h2>Your returns</h2><p class="muted">No returns filed for the current year.</p></div>
+  </main>
+  <footer>Fictional demo portal for testing Saksham. Not a real government website.</footer>
+  <script src="assets/site.js"></script>
+</body>
+</html>

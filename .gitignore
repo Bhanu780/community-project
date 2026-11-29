@@ -1,0 +1,22 @@
+# secrets
+.env
+backend/.env
+
+# python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# runtime data (plan cache, downloaded videos, frames)
+backend/data/
+
+# node
+node_modules/
+extension/dist/
+frontend/dist/
+
+# misc
+eval/results*.json
+.DS_Store
+*.tsbuildinfo

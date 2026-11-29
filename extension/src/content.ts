@@ -1,0 +1,232 @@
+// Content script: runs the guide on the tab being guided, and bridges the Saksham web app to the extension.
+import { Overlay } from "./overlay";
+import { findById, snapshot } from "./snapshot";
+import { GroundResult, Msg, Plan, Settings, Step } from "./types";
+
+function send<T = any>(msg: Msg): Promise<T> {
+  return new Promise((resolve, reject) => {
+    chrome.runtime.sendMessage(msg, (r) => {
+      if (chrome.runtime.lastError) return reject(new Error(chrome.runtime.lastError.message));
+      if (!r?.ok) return reject(new Error(r?.error || "extension error"));
+      resolve(r.data as T);
+    });
+  });
+}
+
+// wait for a repaint (so the hidden overlay is out of the screenshot); background tabs pause
+// requestAnimationFrame, so fall back to a short timeout instead of hanging
+const nextFrame = () =>
+  new Promise<void>((r) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => r()));
+    setTimeout(r, 150);
+  });
+
+class Guide {
+  private overlay: Overlay;
+  private run_id = 0;
+  private result: GroundResult | null = null;
+  private target: HTMLElement | null = null;
+  private altTarget: HTMLElement | null = null;
+  private observer: MutationObserver | null = null;
+  private retries = 0;
+  private frames = new Map<string, string | null>();
+  private lastUrl = location.href;
+
+  constructor(private plan: Plan, private idx: number) {
+    this.overlay = new Overlay({
+      back: () => this.go(Math.max(0, this.idx - 1)),
+      next: () => this.go(this.idx + 1),
+      rescan: () => this.run(),
+      stop: () => this.stop(),
+      skipTo: (i) => this.go(i),
+      useAlternative: () => this.overlay.focusAlternative(),
+    });
+    document.addEventListener("click", this.onClick, true);
+    document.addEventListener("change", this.onChange, true);
+    setInterval(() => {
+      if (location.href !== this.lastUrl) {
+        this.lastUrl = location.href; // single-page app navigation
+        this.run();
+      }
+    }, 1000);
+    this.run();
+  }
+
+  private get step(): Step | undefined {
+    return this.plan.steps[this.idx];
+  }
+
+  async run() {
+    const id = ++this.run_id;
+    this.observer?.disconnect();
+    const step = this.step;
+    const total = this.plan.steps.length;
+    if (!step) {
+      this.overlay.finished(total);
+      return;
+    }
+    this.overlay.loading(step, total);
+    try {
+      const snap = snapshot();
+      this.overlay.setVisible(false); // keep our overlay out of the screenshot
+      await nextFrame();
+      let res: GroundResult;
+      try {
+        res = await send<GroundResult>({ type: "ground", snapshot: snap, withScreenshot: true });
+      } finally {
+        this.overlay.setVisible(true);
+      }
+      if (id !== this.run_id) return; // a newer run started
+      this.result = res;
+      this.target = res.status !== "removed" ? findById(res.element_id) : null;
+      this.altTarget = findById(res.alternative?.element_id);
+      // marks for automated tests / debugging: which element the guide points at right now
+      document.querySelectorAll("[data-saksham-current]").forEach((e) => e.removeAttribute("data-saksham-current"));
+      this.target?.setAttribute("data-saksham-current", "target");
+      this.altTarget?.setAttribute("data-saksham-current", "alternative");
+      const frame = await this.frame(step);
+      if (id !== this.run_id) return;
+      this.overlay.show(step, total, res, this.plan.video_date, frame, this.target, this.altTarget);
+      if (res.status === "unsure" || (!this.target && !this.altTarget)) this.watchForChanges();
+      else this.retries = 0;
+    } catch (e: any) {
+      if (id === this.run_id) this.overlay.error(step, total, String(e?.message || e));
+    }
+  }
+
+  /** The page may still be loading or a menu may open later: re-ground on DOM changes (a few times). */
+  private watchForChanges() {
+    if (this.retries >= 4) return;
+    let t: number | undefined;
+    this.observer = new MutationObserver(() => {
+      clearTimeout(t);
+      t = window.setTimeout(() => {
+        this.retries++;
+        this.run();
+      }, 1200);
+    });
+    this.observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "hidden"] });
+  }
+
+  private async frame(step: Step): Promise<string | null> {
+    if (!step.screenshot) return null;
+    if (!this.frames.has(step.screenshot)) {
+      this.frames.set(step.screenshot, await send<string | null>({ type: "fetchImage", path: step.screenshot }).catch(() => null));
+    }
+    return this.frames.get(step.screenshot) || null;
+  }
+
+  async go(i: number) {
+    this.idx = Math.max(0, Math.min(i, this.plan.steps.length));
+    this.retries = 0;
+    await send({ type: "setStep", index: this.idx });
+    this.run();
+  }
+
+  private hits(el: HTMLElement | null, t: EventTarget | null): boolean {
+    if (!el || !(t instanceof Node)) return false;
+    if (el.contains(t)) return true;
+    const lab = (el as HTMLInputElement).labels?.[0] || el.closest("label");
+    return !!lab && lab.contains(t);
+  }
+
+  // auto-advance when the learner does the highlighted thing
+  private onClick = (e: MouseEvent) => {
+    const step = this.step;
+    if (!step || (e.target as Element)?.closest?.("#saksham-overlay-host")) return;
+    if (this.hits(this.altTarget, e.target)) {
+      const skip = this.result?.alternative?.skip_to;
+      this.advanceSoon(skip != null ? skip + 1 : this.idx + 1);
+      return;
+    }
+    if (!this.hits(this.target, e.target)) return;
+    const el = this.target!;
+    const isField = el.matches("input[type=text],input[type=password],input[type=email],input[type=number],input:not([type]),textarea,select");
+    if (step.action === "type" || (step.action === "select" && el.tagName === "SELECT") || isField) return; // wait for change
+    this.advanceSoon(this.idx + 1);
+  };
+
+  private onChange = (e: Event) => {
+    if (!this.hits(this.target, e.target)) return;
+    const el = e.target as HTMLInputElement | HTMLSelectElement;
+    // we only check that *something* was entered; the value itself is never read out or sent anywhere
+    if ("value" in el && el.value === "" && el.type !== "checkbox" && el.type !== "radio") return;
+    this.advanceSoon(this.idx + 1);
+  };
+
+  private advanceSoon(i: number) {
+    // one user action can fire several events (a checkbox fires click AND change): advance once per step
+    if (this.result === null || this.result.step_index !== this.idx) return;
+    this.result = null;
+    this.target = this.altTarget = null;
+    this.idx = i;
+    // persist first: the click may navigate to a new page, where a fresh content script resumes
+    send({ type: "setStep", index: i }).catch(() => {});
+    setTimeout(() => this.run(), 450);
+  }
+
+  async stop() {
+    await send({ type: "stop" }).catch(() => {});
+    document.removeEventListener("click", this.onClick, true);
+    document.removeEventListener("change", this.onChange, true);
+    this.observer?.disconnect();
+    this.overlay.destroy();
+    guide = null;
+  }
+}
+
+let guide: Guide | null = null;
+
+async function init() {
+  if (window.top !== window) return; // only the top frame
+  let state: { active: boolean; plan?: Plan; stepIndex?: number; settings: Settings };
+  try {
+    state = await send({ type: "getState" });
+  } catch {
+    return;
+  }
+  setupBridge(state.settings);
+  if (state.active && state.plan) guide = new Guide(state.plan, state.stepIndex || 0);
+}
+
+// ---------------------------------------------------------------- web app bridge
+// The Saksham web app posts {source:"saksham-web", type:"LAUNCH", planId, url}. We only listen on the
+// web app's own origins (localhost dev server / backend), never on arbitrary sites.
+function setupBridge(settings: Settings) {
+  const allowed = new Set(["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:8000", "http://127.0.0.1:8000"]);
+  try {
+    allowed.add(new URL(settings.backendUrl).origin);
+  } catch {}
+  if (!allowed.has(location.origin)) return;
+  const reply = (data: object) => window.postMessage({ source: "saksham-ext", ...data }, location.origin);
+  window.addEventListener("message", async (e) => {
+    if (e.source !== window || e.origin !== location.origin || e.data?.source !== "saksham-web") return;
+    if (e.data.type === "PING") reply({ type: "PONG" });
+    if (e.data.type === "LAUNCH") {
+      try {
+        await send({ type: "launch", planId: String(e.data.planId), url: String(e.data.url) });
+        reply({ type: "LAUNCHED" });
+      } catch (err: any) {
+        reply({ type: "ERROR", error: String(err?.message || err) });
+      }
+    }
+  });
+  reply({ type: "READY" });
+}
+
+// ---------------------------------------------------------------- popup: export snapshot for eval labelling
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg?.type === "exportSnapshot") {
+    const snap = snapshot();
+    const blob = new Blob([JSON.stringify(snap, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `snapshot-${location.hostname || "page"}-${Date.now()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    sendResponse({ ok: true, count: snap.elements.length });
+  }
+  if (msg?.type === "guideStatus") sendResponse({ ok: true, active: !!guide });
+});
+
+init();

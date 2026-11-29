@@ -1,0 +1,281 @@
+{
+  "description": "Grounding accuracy dataset. Each video = a step plan + labelled pages. Add real videos with the same format (see eval/README.md).",
+  "videos": [
+    {
+      "name": "ITR-1 tutorial from 2022 on today's site (drift)",
+      "plan": "demo-itr-2022",
+      "labels": [
+        {
+          "step": 0,
+          "page": "../demo-site/index.html",
+          "expect": "moved",
+          "element_text": "Login"
+        },
+        {
+          "step": 1,
+          "page": "../demo-site/login.html",
+          "expect": "moved",
+          "element_text": "PAN / Aadhaar / Other User ID"
+        },
+        {
+          "step": 2,
+          "page": "../demo-site/login.html",
+          "expect": "match",
+          "element_text": "Continue"
+        },
+        {
+          "step": 3,
+          "page": "../demo-site/login-password.html",
+          "expect": "match",
+          "element_text": "Please confirm your secure access message"
+        },
+        {
+          "step": 4,
+          "page": "../demo-site/login-password.html",
+          "expect": "match",
+          "element_text": "Password"
+        },
+        {
+          "step": 5,
+          "page": "../demo-site/login-password.html",
+          "expect": "match",
+          "element_text": "Continue"
+        },
+        {
+          "step": 6,
+          "page": "../demo-site/dashboard.html",
+          "expect": "match",
+          "element_text": "e-File"
+        },
+        {
+          "step": 7,
+          "page": "../demo-site/dashboard.html",
+          "expect": "match",
+          "element_text": "Income Tax Returns"
+        },
+        {
+          "step": 8,
+          "page": "../demo-site/dashboard.html",
+          "expect": "moved",
+          "element_text": "File Income Tax Return"
+        },
+        {
+          "step": 9,
+          "page": "../demo-site/file-itr.html",
+          "expect": "match",
+          "element_text": "Select Assessment Year"
+        },
+        {
+          "step": 10,
+          "page": "../demo-site/file-itr.html",
+          "expect": "match",
+          "element_text": "Online"
+        },
+        {
+          "step": 11,
+          "page": "../demo-site/file-itr.html",
+          "expect": "match",
+          "element_text": "Continue"
+        },
+        {
+          "step": 12,
+          "page": "../demo-site/itr-status.html",
+          "expect": "removed",
+          "alternative_text": "Individual"
+        },
+        {
+          "step": 13,
+          "page": "../demo-site/itr-status.html",
+          "expect": "match",
+          "element_text": "Individual"
+        },
+        {
+          "step": 14,
+          "page": "../demo-site/itr-status.html",
+          "expect": "moved",
+          "element_text": "Continue"
+        },
+        {
+          "step": 15,
+          "page": "../demo-site/itr-type.html",
+          "expect": "removed",
+          "alternative_text": "I know which ITR form I need to file"
+        },
+        {
+          "step": 16,
+          "page": "../demo-site/itr-type.html",
+          "expect": "match",
+          "element_text": "Proceed with ITR-1"
+        },
+        {
+          "step": 17,
+          "page": "../demo-site/reason.html",
+          "expect": "match",
+          "element_text": "Taxable income is more than basic exemption limit"
+        },
+        {
+          "step": 18,
+          "page": "../demo-site/reason.html",
+          "expect": "match",
+          "element_text": "Continue"
+        },
+        {
+          "step": 19,
+          "page": "../demo-site/summary.html",
+          "expect": "moved",
+          "element_text": "Proceed to Validation"
+        },
+        {
+          "step": 20,
+          "page": "../demo-site/verify.html",
+          "expect": "match",
+          "element_text": "e-Verify now"
+        },
+        {
+          "step": 21,
+          "page": "../demo-site/verify.html",
+          "expect": "match",
+          "element_text": "Continue"
+        }
+      ]
+    },
+    {
+      "name": "ITR-1 tutorial from 2025 on today's site (no drift)",
+      "plan": "demo-itr-2025",
+      "labels": [
+        {
+          "step": 0,
+          "page": "../demo-site/index.html",
+          "expect": "match",
+          "element_text": "Login"
+        },
+        {
+          "step": 1,
+          "page": "../demo-site/login.html",
+          "expect": "match",
+          "element_text": "PAN / Aadhaar / Other User ID"
+        },
+        {
+          "step": 2,
+          "page": "../demo-site/login.html",
+          "expect": "match",
+          "element_text": "Continue"
+        },
+        {
+          "step": 3,
+          "page": "../demo-site/login-password.html",
+          "expect": "match",
+          "element_text": "Please confirm your secure access message"
+        },
+        {
+          "step": 4,
+          "page": "../demo-site/login-password.html",
+          "expect": "match",
+          "element_text": "Password"
+        },
+        {
+          "step": 5,
+          "page": "../demo-site/login-password.html",
+          "expect": "match",
+          "element_text": "Continue"
+        },
+        {
+          "step": 6,
+          "page": "../demo-site/dashboard.html",
+          "expect": "match",
+          "element_text": "e-File"
+        },
+        {
+          "step": 7,
+          "page": "../demo-site/dashboard.html",
+          "expect": "match",
+          "element_text": "Income Tax Returns"
+        },
+        {
+          "step": 8,
+          "page": "../demo-site/dashboard.html",
+          "expect": "match",
+          "element_text": "File Income Tax Return"
+        },
+        {
+          "step": 9,
+          "page": "../demo-site/file-itr.html",
+          "expect": "match",
+          "element_text": "Select Assessment Year"
+        },
+        {
+          "step": 10,
+          "page": "../demo-site/file-itr.html",
+          "expect": "match",
+          "element_text": "Online"
+        },
+        {
+          "step": 11,
+          "page": "../demo-site/file-itr.html",
+          "expect": "match",
+          "element_text": "Continue"
+        },
+        {
+          "step": 12,
+          "page": "../demo-site/itr-status.html",
+          "expect": "match",
+          "element_text": "Individual"
+        },
+        {
+          "step": 13,
+          "page": "../demo-site/itr-status.html",
+          "expect": "match",
+          "element_text": "Continue"
+        },
+        {
+          "step": 14,
+          "page": "../demo-site/itr-type.html",
+          "expect": "match",
+          "element_text": "I know which ITR form I need to file"
+        },
+        {
+          "step": 15,
+          "page": "../demo-site/itr-type.html",
+          "expect": "match",
+          "element_text": "Select ITR"
+        },
+        {
+          "step": 16,
+          "page": "../demo-site/itr-type.html",
+          "expect": "match",
+          "element_text": "Proceed with ITR-1"
+        },
+        {
+          "step": 17,
+          "page": "../demo-site/reason.html",
+          "expect": "match",
+          "element_text": "Taxable income is more than basic exemption limit"
+        },
+        {
+          "step": 18,
+          "page": "../demo-site/reason.html",
+          "expect": "match",
+          "element_text": "Continue"
+        },
+        {
+          "step": 19,
+          "page": "../demo-site/summary.html",
+          "expect": "match",
+          "element_text": "Proceed to Validation"
+        },
+        {
+          "step": 20,
+          "page": "../demo-site/verify.html",
+          "expect": "match",
+          "element_text": "e-Verify now"
+        },
+        {
+          "step": 21,
+          "page": "../demo-site/verify.html",
+          "expect": "match",
+          "element_text": "Continue"
+        }
+      ]
+    }
+  ]
+}

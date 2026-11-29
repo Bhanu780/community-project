@@ -1,0 +1,87 @@
+1
+00:00:00,000 --> 00:00:03,500
+First open the portal and click on the Login Here button at the top right.
+
+2
+00:00:04,000 --> 00:00:07,500
+Enter your PAN in the User ID field.
+
+3
+00:00:08,000 --> 00:00:11,500
+Then click Continue.
+
+4
+00:00:12,000 --> 00:00:15,500
+Tick the box to confirm your secure access message.
+
+5
+00:00:16,000 --> 00:00:19,500
+Now type your password.
+
+6
+00:00:20,000 --> 00:00:23,500
+Click Continue to log in.
+
+7
+00:00:24,000 --> 00:00:27,500
+On the dashboard, click on the e-File menu.
+
+8
+00:00:28,000 --> 00:00:31,500
+Click Income Tax Returns.
+
+9
+00:00:32,000 --> 00:00:35,500
+Then click on 'Filing of Income Tax Return'.
+
+10
+00:00:36,000 --> 00:00:39,500
+Select 'AY 2022-23' from the Assessment Year dropdown.
+
+11
+00:00:40,000 --> 00:00:43,500
+Choose 'Online' as the mode of filing.
+
+12
+00:00:44,000 --> 00:00:47,500
+Click Continue.
+
+13
+00:00:48,000 --> 00:00:51,500
+Click on 'Let's Get Started'.
+
+14
+00:00:52,000 --> 00:00:55,500
+Select 'Individual' as your status.
+
+15
+00:00:56,000 --> 00:00:59,500
+Click on the Proceed button.
+
+16
+00:01:00,000 --> 00:01:03,500
+Select 'ITR-1' from the ITR Form Name dropdown.
+
+17
+00:01:04,000 --> 00:01:07,500
+Click 'Proceed with ITR-1'.
+
+18
+00:01:08,000 --> 00:01:11,500
+Select 'Taxable income is more than basic exemption limit' as the reason.
+
+19
+00:01:12,000 --> 00:01:15,500
+Click Continue.
+
+20
+00:01:16,000 --> 00:01:19,500
+Check the summary and click 'Preview and Submit Return'.
+
+21
+00:01:20,000 --> 00:01:23,500
+Choose 'e-Verify now'.
+
+22
+00:01:24,000 --> 00:01:27,500
+Click Continue to finish.

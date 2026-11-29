@@ -1,0 +1,46 @@
+/* Fictional demo portal used to demo Saksham. Not affiliated with any real government site. */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f3f5f9; color: #1d2433; }
+header.top { background: #12355b; color: #fff; display: flex; align-items: center; gap: 24px; padding: 12px 28px; }
+header.top .brand { font-weight: 700; font-size: 18px; letter-spacing: .2px; }
+header.top .brand small { display: block; font-weight: 400; font-size: 11px; opacity: .75; }
+header.top nav { display: flex; gap: 6px; flex: 1; }
+header.top nav > a, header.top nav > .menu > button { color: #fff; text-decoration: none; background: none; border: 0; font: inherit; padding: 8px 12px; border-radius: 6px; cursor: pointer; }
+header.top nav > a:hover, header.top nav > .menu > button:hover { background: rgba(255,255,255,.12); }
+header.top .actions { display: flex; gap: 8px; }
+.btn { display: inline-block; border: 0; border-radius: 8px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+.btn.primary { background: #f0a500; color: #1d2433; }
+.btn.blue { background: #1f6feb; color: #fff; }
+.btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); }
+.btn.outline { background: #fff; color: #1f6feb; border: 1px solid #1f6feb; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.menu { position: relative; }
+.menu .dropdown { display: none; position: absolute; top: 100%; left: 0; background: #fff; color: #1d2433; min-width: 240px; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 6px; z-index: 10; }
+.menu.open > .dropdown { display: block; }
+.dropdown a, .dropdown button { display: block; width: 100%; text-align: left; padding: 9px 12px; border: 0; background: none; font: inherit; color: inherit; text-decoration: none; border-radius: 6px; cursor: pointer; }
+.dropdown a:hover, .dropdown button:hover { background: #eef3fb; }
+.submenu { display: none; padding-left: 10px; border-left: 2px solid #dfe6f1; margin: 2px 0 4px 12px; }
+.submenu.open { display: block; }
+main { max-width: 880px; margin: 32px auto; padding: 0 20px; }
+.card { background: #fff; border-radius: 12px; padding: 28px; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 20px; }
+.hero { background: linear-gradient(120deg, #12355b, #1f6feb); color: #fff; border-radius: 12px; padding: 40px; margin-bottom: 20px; }
+.hero h1 { margin: 0 0 8px; }
+label.field { display: block; font-weight: 600; margin: 16px 0 6px; }
+input[type=text], input[type=password], select { width: 100%; padding: 10px 12px; border: 1px solid #c6cfdc; border-radius: 8px; font: inherit; background: #fff; }
+.radio-row { display: flex; gap: 16px; flex-wrap: wrap; margin: 8px 0; }
+.radio-row label, .check { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid #c6cfdc; border-radius: 8px; background: #fff; cursor: pointer; }
+.choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.choice { border: 1px solid #c6cfdc; border-radius: 10px; padding: 18px; background: #fff; text-align: left; font: inherit; cursor: pointer; }
+.choice strong { display: block; margin-bottom: 4px; }
+.row-end { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+.steps-bar { display: flex; gap: 6px; font-size: 12px; color: #5b6578; margin-bottom: 12px; }
+.steps-bar span { padding: 4px 8px; background: #e6ebf3; border-radius: 99px; }
+.steps-bar span.on { background: #12355b; color: #fff; }
+.muted { color: #5b6578; font-size: 14px; }
+.banner { background: #fff4d6; border: 1px solid #f0d58a; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
+footer { text-align: center; font-size: 12px; color: #7a8394; padding: 24px; }
+.old body, body.old { font-family: Tahoma, Verdana, sans-serif; background: #e9e9e9; }
+body.old header.top { background: #3c4d6b; }
+body.old .card { border-radius: 2px; }
+body.old .btn { border-radius: 3px; }
+body.old .btn.primary { background: #e86a1c; color: #fff; }

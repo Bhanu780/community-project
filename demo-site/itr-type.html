@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ITR Type | TaxEase Portal</title>
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body class="">
+  <header class="top">
+    <div class="brand">TaxEase Portal<small>Fictional demo portal for testing Saksham. Not a real government website.</small></div>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <div class="menu">
+        <button type="button" data-toggle-menu id="efile-menu">e-File</button>
+        <div class="dropdown" role="menu">
+          <button type="button" role="menuitem" data-toggle-sub="itr-sub">Income Tax Returns</button>
+          <div class="submenu" id="itr-sub">
+            <a role="menuitem" href="file-itr.html">File Income Tax Return</a>
+            <a role="menuitem" href="#">View Filed Returns</a>
+          </div>
+          <button type="button" role="menuitem">Income Tax Forms</button>
+          <button type="button" role="menuitem">Pay Tax</button>
+        </div>
+      </div>
+      <a href="#">Services</a>
+      <a href="#">Help</a>
+    </nav>
+    <div class="actions"><a class="btn ghost" href="index.html">Logout</a></div>
+  </header>
+  <main>
+    <div class="card">
+      <div class="steps-bar"><span class="">Assessment Year</span><span class="">Status</span><span class="on">ITR Type</span><span class="">Reason</span><span class="">Summary</span><span class="">Verify</span></div>
+      <h1>Select ITR Type</h1>
+      <div class="choice-grid">
+        <button type="button" class="choice"><strong>Help me decide which ITR Form to file</strong><span class="muted">Answer a few questions</span></button>
+        <button type="button" class="choice" data-reveal="itr-pick"><strong>I know which ITR form I need to file</strong><span class="muted">Pick it from the list</span></button>
+      </div>
+      <div id="itr-pick" style="display:none">
+        <label class="field" for="itr-select">Select ITR</label>
+        <select id="itr-select" name="itr-select"><option value="">Select</option><option>ITR-1</option><option>ITR-2</option><option>ITR-3</option><option>ITR-4</option></select>
+        <div class="row-end"><button class="btn blue" data-next="reason.html" data-require="#itr-select">Proceed with ITR-1</button></div>
+      </div>
+    </div>
+  </main>
+  <footer>Fictional demo portal for testing Saksham. Not a real government website.</footer>
+  <script src="assets/site.js"></script>
+</body>
+</html>

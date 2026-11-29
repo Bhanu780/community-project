@@ -1,0 +1,16 @@
+{
+  "name": "saksham-extension",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Saksham Chrome extension: guided overlay that grounds tutorial steps on the live page",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.287",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.0"
+  }
+}

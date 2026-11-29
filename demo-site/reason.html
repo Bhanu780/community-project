@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reason for filing | TaxEase Portal</title>
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body class="">
+  <header class="top">
+    <div class="brand">TaxEase Portal<small>Fictional demo portal for testing Saksham. Not a real government website.</small></div>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <div class="menu">
+        <button type="button" data-toggle-menu id="efile-menu">e-File</button>
+        <div class="dropdown" role="menu">
+          <button type="button" role="menuitem" data-toggle-sub="itr-sub">Income Tax Returns</button>
+          <div class="submenu" id="itr-sub">
+            <a role="menuitem" href="file-itr.html">File Income Tax Return</a>
+            <a role="menuitem" href="#">View Filed Returns</a>
+          </div>
+          <button type="button" role="menuitem">Income Tax Forms</button>
+          <button type="button" role="menuitem">Pay Tax</button>
+        </div>
+      </div>
+      <a href="#">Services</a>
+      <a href="#">Help</a>
+    </nav>
+    <div class="actions"><a class="btn ghost" href="index.html">Logout</a></div>
+  </header>
+  <main>
+    <div class="card">
+      <div class="steps-bar"><span class="">Assessment Year</span><span class="">Status</span><span class="">ITR Type</span><span class="on">Reason</span><span class="">Summary</span><span class="">Verify</span></div>
+      <h1>Reason for filing ITR</h1>
+      <div class="radio-row" style="flex-direction:column">
+        <label><input type="radio" name="reason" value="taxable" /> Taxable income is more than basic exemption limit</label>
+        <label><input type="radio" name="reason" value="7th" /> Filing as per seventh proviso to section 139(1)</label>
+        <label><input type="radio" name="reason" value="other" /> Others</label>
+      </div>
+      <div class="row-end"><button class="btn blue" data-next="summary.html" data-require="[name=reason]">Continue</button></div>
+    </div>
+  </main>
+  <footer>Fictional demo portal for testing Saksham. Not a real government website.</footer>
+  <script src="assets/site.js"></script>
+</body>
+</html>
