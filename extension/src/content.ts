@@ -252,30 +252,43 @@ let transcriptBusy: Promise<any> | null = null;
 function readYoutubeTranscript(): Promise<{ ok: boolean; text?: string; title?: string; error?: string; final?: boolean }> {
   transcriptBusy ||= (async () => {
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const TS_LINE = /^\s*\d{1,2}(?::\d{2}){1,2}\s*$/gm;
+    const visible = (e: Element) => (e as HTMLElement).offsetParent !== null;
+
+    // Works in any YouTube language: find things by structure, English text only as a fallback
+    const panels = () =>
+      [...document.querySelectorAll<HTMLElement>("ytd-engagement-panel-section-list-renderer")].filter((p) => {
+        const id = p.getAttribute("target-id") || "";
+        if (/comments|structured-description|ads|shopping|search_preview|youchat/i.test(id)) return false;
+        return /transcript/i.test(id) || p.getAttribute("visibility") === "ENGAGEMENT_PANEL_VISIBILITY_EXPANDED" ||
+          !!p.querySelector("ytd-transcript-renderer, ytd-transcript-segment-renderer, transcript-segment-view-model");
+      });
     const panelText = () => {
-      // YouTube has several transcript panels (old "searchable", new "modern", and "In this video" with
-      // Chapters/Transcript tabs); use whichever shows timestamped lines
-      const panels = [...document.querySelectorAll<HTMLElement>("ytd-engagement-panel-section-list-renderer")].filter(
-        (p) => /transcript/i.test(p.getAttribute("target-id") || "") ||
-          !!p.querySelector('[placeholder*="transcript" i], [aria-label*="search transcript" i]'));
-      for (const panel of panels) {
-        const tab = [...panel.querySelectorAll<HTMLElement>('[role="tab"]')].find((t) => /^\s*transcript\s*$/i.test(t.textContent || ""));
-        if (tab && tab.getAttribute("aria-selected") === "false") tab.click();
+      for (const panel of panels()) {
+        // "In this video" panel has Chapters | Transcript tabs: transcript is the last tab
+        const tabs = [...panel.querySelectorAll<HTMLElement>('[role="tab"]')];
+        const tr = tabs.find((t) => /transcript/i.test(t.textContent || "")) || (tabs.length > 1 ? tabs[tabs.length - 1] : null);
+        if (tr && tr.getAttribute("aria-selected") === "false") tr.click();
         const t = panel.innerText || "";
-        const first = t.search(/^\s*\d{1,2}:\d{2}\s*$/m); // drop the panel header
-        if (first >= 0) return t.slice(first).replace(/^\s*Chapter \d+:.*$/gim, "");
+        if ((t.match(TS_LINE) || []).length < 2) continue; // needs real timestamped lines
+        const first = t.search(/^\s*\d{1,2}(?::\d{2}){1,2}\s*$/m);
+        return t.slice(first).replace(/^\s*Chapter \d+:.*$/gim, "");
       }
       return "";
     };
-    const findButton = () => {
-      const real = [...document.querySelectorAll<HTMLElement>('button[aria-label*="transcript" i]')].filter((b) =>
-        /show transcript/i.test(b.getAttribute("aria-label") || ""));
-      if (real.length) return real[real.length - 1];
-      return [...document.querySelectorAll<HTMLElement>("button")].find((b) => /show transcript/i.test(b.textContent || ""));
+    const buttons = () => {
+      const structural = [...document.querySelectorAll<HTMLElement>(
+        "ytd-video-description-transcript-section-renderer button, ytd-video-description-transcript-section-renderer ytd-button-renderer")];
+      const byLabel = [...document.querySelectorAll<HTMLElement>("button")].filter((b) =>
+        /show transcript/i.test(b.getAttribute("aria-label") || b.textContent || ""));
+      const all = [...new Set([...structural, ...byLabel])];
+      return [...all.filter(visible), ...all.filter((b) => !visible(b))]; // visible ones first
     };
-    document.querySelector<HTMLVideoElement>("video")?.pause();
+
+    let tries = 0;
     let lastClick = 0;
-    for (let i = 0; i < 24; i++) { // about 18 s
+    let sawButton = false;
+    for (let i = 0; i < 28; i++) { // about 21 s
       let text = panelText();
       if (text) {
         // long transcripts can still be rendering: wait until the text stops growing
@@ -285,21 +298,30 @@ function readYoutubeTranscript(): Promise<{ ok: boolean; text?: string; title?: 
           if (more.length <= text.length) break;
           text = more;
         }
-        const title = document.querySelector<HTMLElement>("h1.ytd-watch-metadata, h1")?.innerText?.trim() || "";
+        const title = document.querySelector<HTMLElement>("h1.ytd-watch-metadata, #title h1")?.innerText?.trim() || "";
         return { ok: true, text, title };
       }
-      document.querySelector<HTMLVideoElement>("video")?.pause();
-      if (Date.now() - lastClick > 6000) {
-        // one click, then give the panel time to load (a second click would close it again)
-        const btn = findButton();
-        if (btn) {
+      if (Date.now() - lastClick > 5000) {
+        // open the description first (the transcript button lives in it), then click the next candidate
+        const expand = document.querySelector<HTMLElement>("#description-inline-expander #expand, ytd-text-inline-expander #expand");
+        if (expand && visible(expand)) expand.click();
+        const list = buttons();
+        if (list.length) {
+          sawButton = true;
+          const btn = list[tries % list.length];
+          btn.scrollIntoView({ block: "center" });
           btn.click();
+          tries++;
           lastClick = Date.now();
-        } else document.querySelector<HTMLElement>("#description-inline-expander #expand")?.click();
+        }
       }
       await sleep(750);
     }
-    return { ok: false, final: true, error: findButton() ? "YouTube's transcript didn't load" : "This video has no transcript on YouTube" };
+    return {
+      ok: false,
+      final: true,
+      error: sawButton ? "YouTube's transcript panel didn't open" : "No transcript button on this video (it may have no captions)",
+    };
   })();
   const p = transcriptBusy;
   p.finally(() => { if (transcriptBusy === p) transcriptBusy = null; });
