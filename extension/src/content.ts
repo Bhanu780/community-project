@@ -238,17 +238,30 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
   if (msg?.type === "grabTranscript" && /(^|\.)youtube\.com$/.test(location.hostname)) {
     hushVideos();
-    readYoutubeTranscript().then(sendResponse);
-    return true; // async
+    // answer at once: the result if ready, otherwise "still working" (the background asks again in a second)
+    if (!transcriptResult) readYoutubeTranscript().then((r) => (transcriptResult = r));
+    sendResponse(transcriptResult || { ok: false, pending: true });
   }
   if (msg?.type === "guideStatus") sendResponse({ ok: true, active: !!guide });
 });
 
 init();
 
+// a YouTube tab Saksham opened to read a transcript: silence it right away, and make sure it closes
+if (/(^|\.)youtube\.com$/.test(location.hostname)) {
+  send<boolean>({ type: "amTranscriptTab" })
+    .then((mine) => {
+      if (!mine) return;
+      hushVideos();
+      setTimeout(() => send({ type: "closeMe" }).catch(() => {}), 70_000);
+    })
+    .catch(() => {});
+}
+
 // ---------------------------------------------------------------- YouTube: read "Show transcript"
 // Runs only in the background tab the extension opened for this; does what a person would do by hand.
 let transcriptBusy: Promise<any> | null = null;
+let transcriptResult: { ok: boolean; text?: string; title?: string; error?: string; final?: boolean } | null = null;
 function readYoutubeTranscript(): Promise<{ ok: boolean; text?: string; title?: string; error?: string; final?: boolean }> {
   transcriptBusy ||= (async () => {
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

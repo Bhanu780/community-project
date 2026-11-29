@@ -135,6 +135,12 @@ async function handle(msg: Msg, sender: chrome.runtime.MessageSender): Promise<u
       if (!/^[\w-]{11}$/.test(msg.videoId)) throw new Error("Bad YouTube video id");
       return grabTranscript(msg.videoId, sender.tab?.id);
     }
+    case "amTranscriptTab":
+      return sender.tab?.id != null && (await transcriptTabs()).includes(sender.tab.id);
+    case "closeMe":
+      // safety net from a transcript tab (e.g. the worker was asleep and missed the cleanup)
+      if (sender.tab?.id != null && (await transcriptTabs()).includes(sender.tab.id)) await closeTranscriptTab(sender.tab.id);
+      return { ok: true };
     case "getSettings":
       return settings();
     case "setSettings":
@@ -158,32 +164,43 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
   if (s && s.tabId === tabId) await saveSession(null);
 });
 
+// YouTube tabs we opened only to read a transcript (kept in session storage so a restarted worker can close them)
+async function transcriptTabs(): Promise<number[]> {
+  const { trTabs } = await chrome.storage.session.get("trTabs");
+  return trTabs || [];
+}
+async function closeTranscriptTab(tabId: number) {
+  await chrome.storage.session.set({ trTabs: (await transcriptTabs()).filter((t) => t !== tabId) });
+  await chrome.tabs.remove(tabId).catch(() => {});
+}
+// worker (re)started: close any transcript tab left behind
+transcriptTabs().then((tabs) => tabs.forEach((t) => closeTranscriptTab(t)));
+
 async function grabTranscript(videoId: string, returnTabId?: number): Promise<{ text: string; title: string }> {
   // the tab must be in front: Chrome throttles hidden tabs and YouTube doesn't render the transcript there.
-  // It's muted, the video is paused, and we switch back to Saksham as soon as the text is read.
+  // It's muted, its video is kept paused, and it closes as soon as the text is read.
   const tab = await chrome.tabs.create({ url: `https://www.youtube.com/watch?v=${videoId}`, active: true });
-  chrome.tabs.update(tab.id!, { muted: true }).catch(() => {});
-  const deadline = Date.now() + 55_000;
-  const ask = () =>
-    Promise.race([
-      chrome.tabs.sendMessage(tab.id!, { type: "grabTranscript" }),
-      new Promise((r) => setTimeout(() => r({ ok: false, pending: true }), 20_000)),
-    ]) as Promise<any>;
+  const tabId = tab.id!;
+  await chrome.storage.session.set({ trTabs: [...(await transcriptTabs()), tabId] });
+  chrome.tabs.update(tabId, { muted: true }).catch(() => {});
+  const deadline = Date.now() + 50_000;
   try {
+    // poll once a second: the content script answers at once ("still working" or the result),
+    // and the steady API calls keep this worker awake
     while (Date.now() < deadline) {
       await new Promise((r) => setTimeout(r, 1000));
       try {
-        const res = await ask();
+        const res = await chrome.tabs.sendMessage(tabId, { type: "grabTranscript" });
         if (res?.ok) return { text: res.text, title: res.title || "" };
         if (res?.final) throw new Error(res.error || "This video has no transcript");
       } catch (e: any) {
-        if (!/Receiving end does not exist|Could not establish connection/i.test(String(e?.message))) throw e;
+        if (!/Receiving end does not exist|Could not establish connection|message port closed/i.test(String(e?.message))) throw e;
         // content script not loaded yet: keep waiting
       }
     }
     throw new Error("YouTube didn't show the transcript in time");
   } finally {
-    chrome.tabs.remove(tab.id!).catch(() => {});
+    await closeTranscriptTab(tabId);
     if (returnTabId != null) chrome.tabs.update(returnTabId, { active: true }).catch(() => {});
   }
 }

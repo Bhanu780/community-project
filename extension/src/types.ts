@@ -91,6 +91,8 @@ export type Msg =
   | { type: "fetchImage"; path: string }
   | { type: "getSettings" }
   | { type: "transcript"; videoId: string }
+  | { type: "amTranscriptTab" }
+  | { type: "closeMe" }
   | { type: "setSettings"; backendUrl: string; sendScreenshot: boolean };
 
 export interface Settings {
