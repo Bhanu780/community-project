@@ -285,7 +285,7 @@ function RetryBox({ plan, auto, onPlan }: { plan: Plan; auto: boolean; onPlan: (
     return (
       <div className="working">
         <div className="bar"><i /></div>
-        <span>YouTube blocks our server, so Saksham is reading the transcript through your browser…</span>
+        <span>YouTube blocks our server, so Saksham is reading the transcript through your browser. A muted YouTube tab opens for a few seconds and closes by itself…</span>
       </div>
     );
 

@@ -133,7 +133,7 @@ async function handle(msg: Msg, sender: chrome.runtime.MessageSender): Promise<u
       // YouTube blocks cloud servers, but not the user's own browser: open the video in a background
       // tab, let the content script there open "Show transcript" and read it, then close the tab
       if (!/^[\w-]{11}$/.test(msg.videoId)) throw new Error("Bad YouTube video id");
-      return grabTranscript(msg.videoId);
+      return grabTranscript(msg.videoId, sender.tab?.id);
     }
     case "getSettings":
       return settings();
@@ -158,14 +158,22 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
   if (s && s.tabId === tabId) await saveSession(null);
 });
 
-async function grabTranscript(videoId: string): Promise<{ text: string; title: string }> {
-  const tab = await chrome.tabs.create({ url: `https://www.youtube.com/watch?v=${videoId}`, active: false });
-  const deadline = Date.now() + 60_000;
+async function grabTranscript(videoId: string, returnTabId?: number): Promise<{ text: string; title: string }> {
+  // the tab must be in front: Chrome throttles hidden tabs and YouTube doesn't render the transcript there.
+  // It's muted, the video is paused, and we switch back to Saksham as soon as the text is read.
+  const tab = await chrome.tabs.create({ url: `https://www.youtube.com/watch?v=${videoId}`, active: true });
+  chrome.tabs.update(tab.id!, { muted: true }).catch(() => {});
+  const deadline = Date.now() + 55_000;
+  const ask = () =>
+    Promise.race([
+      chrome.tabs.sendMessage(tab.id!, { type: "grabTranscript" }),
+      new Promise((r) => setTimeout(() => r({ ok: false, pending: true }), 20_000)),
+    ]) as Promise<any>;
   try {
     while (Date.now() < deadline) {
-      await new Promise((r) => setTimeout(r, 1500));
+      await new Promise((r) => setTimeout(r, 1000));
       try {
-        const res = await chrome.tabs.sendMessage(tab.id!, { type: "grabTranscript" });
+        const res = await ask();
         if (res?.ok) return { text: res.text, title: res.title || "" };
         if (res?.final) throw new Error(res.error || "This video has no transcript");
       } catch (e: any) {
@@ -173,8 +181,9 @@ async function grabTranscript(videoId: string): Promise<{ text: string; title: s
         // content script not loaded yet: keep waiting
       }
     }
-    throw new Error("Timed out reading the transcript from YouTube");
+    throw new Error("YouTube didn't show the transcript in time");
   } finally {
     chrome.tabs.remove(tab.id!).catch(() => {});
+    if (returnTabId != null) chrome.tabs.update(returnTabId, { active: true }).catch(() => {});
   }
 }

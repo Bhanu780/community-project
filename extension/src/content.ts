@@ -274,7 +274,7 @@ function readYoutubeTranscript(): Promise<{ ok: boolean; text?: string; title?: 
     };
     document.querySelector<HTMLVideoElement>("video")?.pause();
     let lastClick = 0;
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 24; i++) { // about 18 s
       let text = panelText();
       if (text) {
         // long transcripts can still be rendering: wait until the text stops growing
