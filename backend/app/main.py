@@ -74,8 +74,11 @@ def create_plan(req: CreatePlanRequest):
     if not vid:
         raise HTTPException(400, "Paste a YouTube link (youtube.com/watch?v=..., youtu.be/..., or shorts/...)")
     plan_id = "yt-" + hashlib.sha1(vid.encode()).hexdigest()[:10]
+    pasted = parse_captions(req.transcript) if req.transcript.strip() else None
+    if req.transcript.strip() and not pasted:
+        raise HTTPException(400, "Couldn't read that transcript. Copy it from YouTube's \"Show transcript\" panel and paste it as is.")
     existing = db.get_plan(plan_id)
-    if existing and not req.force and existing.status in ("ready", "processing"):
+    if existing and not req.force and not pasted and existing.status in ("ready", "processing"):
         if req.target_site and existing.target_site != req.target_site:
             existing.target_site = req.target_site
             db.save_plan(existing)
@@ -83,7 +86,7 @@ def create_plan(req: CreatePlanRequest):
     plan = Plan(id=plan_id, title=f"YouTube video {vid}", source_url=f"https://www.youtube.com/watch?v={vid}",
                 source_type="youtube", target_site=req.target_site, status="processing", progress="Queued")
     db.save_plan(plan)
-    threading.Thread(target=extract.run_youtube_job, args=(plan_id, plan.source_url, req.target_site), daemon=True).start()
+    threading.Thread(target=extract.run_youtube_job, args=(plan_id, plan.source_url, req.target_site, pasted), daemon=True).start()
     return plan
 
 

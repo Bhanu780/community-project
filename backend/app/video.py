@@ -46,7 +46,7 @@ class VideoBundle:
 
 # ---------------------------------------------------------------- YouTube
 
-def fetch_youtube(url: str, plan_id: str, progress=lambda s: None) -> VideoBundle:
+def fetch_youtube(url: str, plan_id: str, progress=lambda s: None, transcript: list[dict] | None = None) -> VideoBundle:
     vid = youtube_id(url)
     if not vid:
         raise ValueError("That doesn't look like a YouTube URL")
@@ -54,7 +54,9 @@ def fetch_youtube(url: str, plan_id: str, progress=lambda s: None) -> VideoBundl
 
     progress("Fetching transcript")
     try:
-        b.transcript = youtube_transcript(vid)
+        # a transcript the user pasted (YouTube -> "Show transcript") beats asking YouTube,
+        # which often blocks cloud servers
+        b.transcript = transcript or youtube_transcript(vid)
     except Exception as e:  # captions disabled, region blocked, etc.
         if type(e).__name__ in ("VideoUnavailable", "InvalidVideoId"):
             raise RuntimeError("This YouTube video is unavailable (deleted, private or wrong link). Try another link.")
@@ -73,6 +75,7 @@ def fetch_youtube(url: str, plan_id: str, progress=lambda s: None) -> VideoBundl
     except Exception as e:
         b.warnings.append(f"Could not download the video ({type(e).__name__}: {str(e)[:160]}); no screenshots")
         log.warning("yt-dlp failed: %s", e)
+        b.title = b.title or _oembed_title(vid)
 
     if b.video_path and b.video_path.exists():
         progress("Sampling key frames")
@@ -86,9 +89,21 @@ def fetch_youtube(url: str, plan_id: str, progress=lambda s: None) -> VideoBundl
         if any(k in why for k in ("videounavailable", "video is unavailable", "private video", "has been removed")):
             raise RuntimeError("This YouTube video is unavailable (deleted, private or blocked in your region). Try another link.")
         if "sign in to confirm" in why or "age" in why and "restricted" in why:
-            raise RuntimeError("YouTube wants a sign-in for this video (age-restricted or bot check). Try another link.")
+            raise RuntimeError("YouTube blocked this server (it asks for a sign-in / bot check). "
+                               "Paste the video's transcript below instead: on YouTube open the video, click ...more → Show transcript, select it all and copy.")
         raise RuntimeError("Got neither a transcript nor frames from this video. " + " | ".join(b.warnings))
     return b
+
+
+def _oembed_title(video_id: str) -> str:
+    """Title from YouTube's public oEmbed endpoint (works when downloads are blocked)."""
+    try:
+        import json, urllib.request
+        u = f"https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v={video_id}&format=json"
+        with urllib.request.urlopen(u, timeout=10) as r:
+            return json.load(r).get("title", "")
+    except Exception:
+        return ""
 
 
 def youtube_transcript(video_id: str) -> list[dict]:
@@ -198,14 +213,30 @@ def parse_captions(text: str) -> list[dict]:
                 out.append({"start": round(start, 2), "text": body})
     if out:
         return out
+    # plain text: "00:12 Click Login", or YouTube's "Show transcript" copy (a timestamp line, then the text)
+    pending: float | None = None
+    youtube_style = bool(re.search(r"^\s*(?:\d+:)?\d{1,2}:\d{2}\s*$", text, re.M))
     for ln in text.splitlines():
-        m = re.match(r"\s*(?:(\d+):)?(\d{1,2}):(\d{2})\s+(.*)", ln)
+        ln = ln.strip()
+        if not ln or _SPOKEN_TIME.match(ln):  # skip blanks and screen-reader labels like "2 minutes, 5 seconds"
+            continue
+        m = re.match(r"(?:(\d+):)?(\d{1,2}):(\d{2})(?:\s+(.*))?$", ln)
         if m:
-            h = int(m.group(1) or 0)
-            out.append({"start": h * 3600 + int(m.group(2)) * 60 + int(m.group(3)), "text": m.group(4).strip()})
-        elif ln.strip():
-            out.append({"start": float(len(out) * 5), "text": ln.strip()})
+            start = int(m.group(1) or 0) * 3600 + int(m.group(2)) * 60 + int(m.group(3))
+            if m.group(4):
+                out.append({"start": float(start), "text": m.group(4).strip()})
+            else:
+                pending = float(start)
+            continue
+        if pending is None and youtube_style and out:
+            out[-1]["text"] += " " + ln  # a wrapped line of the previous timestamped segment
+            continue
+        out.append({"start": pending if pending is not None else float(len(out) * 5), "text": ln})
+        pending = None
     return out
+
+
+_SPOKEN_TIME = re.compile(r"^\d+\s+(?:hours?|minutes?|seconds?)(?:,\s*\d+\s+(?:minutes?|seconds?))*$", re.I)
 
 
 def whisper_transcribe(video: Path) -> list[dict] | None:

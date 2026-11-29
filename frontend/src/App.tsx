@@ -220,18 +220,8 @@ function PlanView({ id, extension, onChanged, onDeleted }: { id: string; extensi
       {plan.status === "error" && (
         <>
           <div className="toast bad">{plan.error}</div>
-          {plan.source_type === "youtube" && plan.source_url && (
-            <button className="cta retry" onClick={async () => {
-              setPlan(await api.fromYoutube(plan.source_url, plan.target_site, true));
-              onChanged();
-              const poll = async () => {
-                const p = await api.plan(plan.id);
-                setPlan(p);
-                if (p.status === "processing") setTimeout(poll, 1500);
-                else onChanged();
-              };
-              setTimeout(poll, 1500);
-            }}>Try again</button>
+          {plan.source_type === "youtube" && plan.source_url && !/unavailable/i.test(plan.error || "") && (
+            <RetryBox plan={plan} onPlan={(p) => { setPlan(p); onChanged(); }} />
           )}
         </>
       )}
@@ -265,6 +255,51 @@ function PlanView({ id, extension, onChanged, onDeleted }: { id: string; extensi
         </>
       )}
       {zoom && <div className="lightbox" onClick={() => setZoom(null)}><img src={zoom} alt="Video frame" /></div>}
+    </div>
+  );
+}
+
+// When YouTube blocks the server, the user pastes the transcript from YouTube's "Show transcript" panel
+function RetryBox({ plan, onPlan }: { plan: Plan; onPlan: (p: Plan) => void }) {
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+
+  const go = async (transcript: string) => {
+    setErr("");
+    setBusy(true);
+    try {
+      onPlan(await api.fromYoutube(plan.source_url, plan.target_site, true, transcript));
+      const poll = async () => {
+        const p = await api.plan(plan.id);
+        onPlan(p);
+        if (p.status === "processing") setTimeout(poll, 1500);
+      };
+      setTimeout(poll, 1500);
+    } catch (e: any) {
+      setErr(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="retry-box">
+      <div className="retry-head">
+        <b>Paste the transcript instead</b>
+        <span className="faint">
+          On YouTube open the video → <i>...more</i> → <i>Show transcript</i>, select all of it and copy.
+        </span>
+      </div>
+      <textarea value={text} onChange={(e) => setText(e.target.value)} rows={5}
+        placeholder={"0:00\nIn this video I'll show you how to...\n0:05\nClick on New repository..."} aria-label="Video transcript" />
+      {err && <div className="toast bad">{err}</div>}
+      <div className="retry-actions">
+        <button className="cta" disabled={busy || !text.trim()} onClick={() => go(text)}>
+          {busy ? <span className="spin" /> : "Extract from transcript"}
+        </button>
+        <button className="link" disabled={busy} onClick={() => go("")}>or try the link again</button>
+      </div>
     </div>
   );
 }

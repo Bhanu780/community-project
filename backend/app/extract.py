@@ -13,7 +13,7 @@ from .video import Frame, VideoBundle, extract_frames, fetch_youtube, video_dura
 log = logging.getLogger("saksham.extract")
 
 
-def run_youtube_job(plan_id: str, url: str, site_hint: str) -> None:
+def run_youtube_job(plan_id: str, url: str, site_hint: str, transcript: list[dict] | None = None) -> None:
     plan = db.get_plan(plan_id)
     assert plan
 
@@ -22,7 +22,7 @@ def run_youtube_job(plan_id: str, url: str, site_hint: str) -> None:
         db.save_plan(plan)
 
     try:
-        bundle = fetch_youtube(url, plan_id, progress)
+        bundle = fetch_youtube(url, plan_id, progress, transcript)
         _finish(plan, bundle, site_hint, progress)
     except Exception as e:
         log.error("job %s failed: %s", plan_id, traceback.format_exc())
@@ -291,8 +291,14 @@ def heuristic_steps(transcript: list[dict], frames: list[Frame]) -> list[Step]:
         at = full.find(sent[:40], cursor)
         if at >= 0:
             cursor = at
-        t = time_at(max(at, cursor))
+        base = max(at, cursor)
+        low = full.lower()
         for action, target, value in _parse_clause(sent):
+            # unpunctuated auto-captions make one long "sentence": time each step by where its target is said
+            hit = low.find((target or "").lower(), base) if target else -1
+            if hit >= 0:
+                base = hit
+            t = time_at(base)
             sensitive = bool(_SENSITIVE.search(sent))
             frame = _nearest_frame(frames, t)
             steps.append(

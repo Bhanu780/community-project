@@ -71,7 +71,14 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .cta:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(139, 123, 255, 0.42); }
 .cta:disabled { background: rgba(255, 255, 255, 0.08); color: var(--faint); cursor: default; box-shadow: none; }
 .cta svg { width: 18px; height: 18px; stroke-width: 2.2; }
-.cta.retry { margin-top: 4px; min-width: 0; padding: 10px 20px; }
+.retry-box { margin-top: 6px; padding: 16px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--line); }
+.retry-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 14px; }
+.retry-head .faint { font-size: 13px; }
+.retry-box textarea { width: 100%; box-sizing: border-box; resize: vertical; min-height: 110px; padding: 12px 14px; border-radius: 12px;
+  background: rgba(0, 0, 0, .25); border: 1px solid var(--line); color: var(--text); font: 13.5px/1.5 inherit; outline: none; }
+.retry-box textarea:focus { border-color: var(--accent); }
+.retry-actions { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+.retry-actions .cta { min-width: 0; padding: 10px 20px; }
 .cta.big { padding: 14px 26px; font-size: 15.5px; }
 .icon-btn { width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
   color: var(--faint); cursor: pointer; display: grid; place-items: center; transition: color .15s, border-color .15s; flex: none; }

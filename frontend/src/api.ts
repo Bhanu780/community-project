@@ -68,8 +68,8 @@ export const api = {
   health: () => req<Health>("/api/health"),
   plans: () => req<PlanSummary[]>("/api/plans"),
   plan: (id: string) => req<Plan>(`/api/plans/${id}`),
-  fromYoutube: (video_url: string, target_site: string, force = false) =>
-    req<Plan>("/api/plans", { method: "POST", ...json({ video_url, target_site, force }) }),
+  fromYoutube: (video_url: string, target_site: string, force = false, transcript = "") =>
+    req<Plan>("/api/plans", { method: "POST", ...json({ video_url, target_site, force, transcript }) }),
   upload: (form: FormData) => req<Plan>("/api/plans/upload", { method: "POST", body: form }),
   update: (id: string, patch: Partial<Pick<Plan, "title" | "target_site" | "steps">>) =>
     req<Plan>(`/api/plans/${id}`, { method: "PUT", ...json(patch) }),

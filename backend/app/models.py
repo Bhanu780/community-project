@@ -75,6 +75,7 @@ class CreatePlanRequest(BaseModel):
     video_url: str
     target_site: str = ""
     force: bool = False
+    transcript: str = ""  # optional: pasted from YouTube's "Show transcript" when the server can't fetch it
 
 
 class UpdatePlanRequest(BaseModel):
