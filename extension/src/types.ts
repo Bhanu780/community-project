@@ -84,7 +84,7 @@ export type Msg =
   | { type: "ground"; snapshot: PageSnapshot; withScreenshot: boolean }
   | { type: "setStep"; index: number }
   | { type: "stop" }
-  | { type: "launch"; planId: string; url: string }
+  | { type: "launch"; planId: string; url: string; backendUrl?: string }
   | { type: "startOnTab"; planId: string; tabId: number }
   | { type: "listPlans" }
   | { type: "health" }
@@ -96,5 +96,8 @@ export interface Settings {
   backendUrl: string;
   sendScreenshot: boolean;
 }
+
+// Saksham web apps the extension talks to (besides localhost and the backend URL in Settings)
+export const KNOWN_WEB_APPS = ["https://saksham-dfvx.onrender.com"];
 
 export const DEFAULT_SETTINGS: Settings = { backendUrl: "http://localhost:8000", sendScreenshot: true };

@@ -93,6 +93,15 @@ async function handle(msg: Msg, sender: chrome.runtime.MessageSender): Promise<u
     case "launch": {
       // from the Saksham web app: open the target site in a new tab and guide it
       if (!isWebUrl(msg.url)) throw new Error("Target site must be an http(s) URL");
+      if (msg.backendUrl && isWebUrl(msg.backendUrl)) {
+        // follow the web app the user launched from (local or deployed), so its tutorials load
+        const cur = await settings();
+        const backendUrl = msg.backendUrl.replace(/\/+$/, "");
+        if (cur.backendUrl !== backendUrl) {
+          await chrome.storage.local.set({ settings: { ...cur, backendUrl } });
+          planCache.clear();
+        }
+      }
       // open blank first and save the session, THEN load the site: otherwise a fast page can ask
       // "am I being guided?" before the session exists
       const tab = await chrome.tabs.create({ url: "about:blank", active: true });

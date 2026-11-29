@@ -1,7 +1,7 @@
 // Content script: runs the guide on the tab being guided, and bridges the Saksham web app to the extension.
 import { Overlay } from "./overlay";
 import { findById, snapshot } from "./snapshot";
-import { GroundResult, Msg, Plan, Settings, Step } from "./types";
+import { GroundResult, KNOWN_WEB_APPS, Msg, Plan, Settings, Step } from "./types";
 
 function send<T = any>(msg: Msg): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -193,7 +193,7 @@ async function init() {
 // The Saksham web app posts {source:"saksham-web", type:"LAUNCH", planId, url}. We only listen on the
 // web app's own origins (localhost dev server / backend), never on arbitrary sites.
 function setupBridge(settings: Settings) {
-  const allowed = new Set(["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:8000", "http://127.0.0.1:8000"]);
+  const allowed = new Set(["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:8000", "http://127.0.0.1:8000", ...KNOWN_WEB_APPS]);
   try {
     allowed.add(new URL(settings.backendUrl).origin);
   } catch {}
@@ -204,7 +204,9 @@ function setupBridge(settings: Settings) {
     if (e.data.type === "PING") reply({ type: "PONG" });
     if (e.data.type === "LAUNCH") {
       try {
-        await send({ type: "launch", planId: String(e.data.planId), url: String(e.data.url) });
+        // the tutorial lives on the backend that serves this web app (the Vite dev server's backend is :8000)
+        const backendUrl = location.port === "5173" ? `${location.protocol}//${location.hostname}:8000` : location.origin;
+        await send({ type: "launch", planId: String(e.data.planId), url: String(e.data.url), backendUrl });
         reply({ type: "LAUNCHED" });
       } catch (err: any) {
         reply({ type: "ERROR", error: String(err?.message || err) });
